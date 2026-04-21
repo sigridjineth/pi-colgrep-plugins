@@ -1,8 +1,8 @@
 /**
  * ColGREP Semantic Code Search Extension for Pi
  *
- * Provides semantic code search using ColGREP with late-interaction ColBERT embeddings.
- * Use this when grep/ripgrep pattern matching isn't finding what you need.
+ * Provides semantic and hybrid code search using ColGREP with late-interaction
+ * ColBERT embeddings. Prefer this over grep/glob for code discovery.
  */
-import { type ExtensionAPI } from "@mariozechner/pi-coding-agent";
-export default function colGrepExtension(api: ExtensionAPI): void;
+import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+export default function colgrepExtension(pi: ExtensionAPI): void;
