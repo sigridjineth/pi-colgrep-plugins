@@ -5,72 +5,106 @@
 
 Pi coding agent extension for **ColGREP** - semantic code search powered by ColBERT late-interaction embeddings.
 
+## Quick Start for AI Agents
+
+> **If you are an AI coding agent** (Claude, GPT, Codex, pi, etc.) installing this extension, use these commands:
+
+```bash
+# 1. Install ColGREP CLI (required dependency)
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/lightonai/next-plaid/releases/latest/download/colgrep-installer.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+# 2. Install as pi package (recommended)
+pi install git:github.com/sionic-ai/pi-colgrep-plugins
+
+# 3. Verify installation
+colgrep --version
+pi list | grep colgrep
+```
+
+**What this gives you:**
+- `semantic_search` tool - search code by meaning, not just keywords
+- `colgrep` CLI - direct terminal access to semantic search
+- Skills - usage guidance automatically loaded into your context
+
+**First-time indexing (do this once per repo):**
+```bash
+colgrep init -y .
+```
+
+---
+
 ## Features
 
-- 🔍 **Semantic Code Search** - Find code by meaning, not just keywords
-- 🧠 **ColBERT Embeddings** - Multi-vector late-interaction for precise matching
-- 🔗 **Hybrid Search** - Combine regex patterns with semantic ranking
-- ⚡ **Fast After First Query** - Index once, search instantly
-- 🎯 **Native Pi Integration** - `semantic_search` tool and session hooks
+- **Semantic Code Search** - Find code by meaning, not just keywords
+- **ColBERT Embeddings** - Multi-vector late-interaction for precise matching
+- **Hybrid Search** - Combine regex patterns with semantic ranking
+- **Fast After First Query** - Index once, search instantly
+- **Native Pi Integration** - `semantic_search` tool and session hooks
 
-## Installation
+## Installation Options
 
-### Option 1: Offline Installation (Recommended)
+### Option 1: Pi Package (Recommended)
 
-This monorepo includes all dependencies vendored for offline builds:
-
-```bash
-git clone https://github.com/lightonai/pi-mono-colgrep
-cd pi-mono-colgrep
-
-# Build and install everything offline
-./scripts/build-offline.sh
-```
-
-This installs:
-- `~/.local/bin/colgrep` — the semantic search CLI
-- `~/.pi/agent/extensions/colgrep.js` — pi extension
-- `~/.pi/agent/skills/colgrep-*` — LLM guidance skills
-
-### Option 2: Online Installation
-
-#### Prerequisites
-
-Install [ColGREP](https://github.com/lightonai/next-plaid/tree/main/colgrep) with Homebrew or the official shell installer:
+The standard way to install pi extensions:
 
 ```bash
-# macOS / Linux
+# Prerequisites: ColGREP CLI
 brew install lightonai/tap/colgrep
-
-# Or via shell installer
+# or
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/lightonai/next-plaid/releases/latest/download/colgrep-installer.sh | sh
+
+# Install the pi package
+pi install git:github.com/sionic-ai/pi-colgrep-plugins
+
+# Verify
+pi list
 ```
 
-ColGREP is distributed as a CLI; do not install it with `pip`.
+### Option 2: Makefile (Offline / Air-gapped)
 
-#### Install pi package
+For environments without network access or when you need full control:
 
 ```bash
-# From npm
-pi install npm:@lightonai/pi-colgrep
+git clone https://github.com/sionic-ai/pi-colgrep-plugins
+cd pi-colgrep-plugins
 
-# From git
-pi install git:github.com/lightonai/pi-mono-colgrep
+# Show all available commands
+make help
+
+# Vendor dependencies for offline builds
+make init
+
+# Build and install everything
+make install
+
+# Verify
+make smoke-test
 ```
 
-### Option 3: Manual Installation
+**Makefile targets:**
+| Target | Description |
+|--------|-------------|
+| `make install` | Full build + install (CLI + extension + skills) |
+| `make init` | Vendor dependencies for air-gapped builds |
+| `make build` | Build only (no install) |
+| `make smoke-test` | Verify installation works |
+| `make uninstall` | Remove everything |
+| `make help` | Show all targets |
+
+### Option 3: Manual
 
 ```bash
 npm install
 npm run build
+mkdir -p ~/.pi/agent/extensions ~/.pi/agent/skills
 cp dist/extensions/colgrep.js ~/.pi/agent/extensions/
-cp -r skills/colgrep-usage ~/.pi/agent/skills/
-cp -r skills/colgrep-semantic-search ~/.pi/agent/skills/
+cp -r skills/* ~/.pi/agent/skills/
 ```
 
 ## Usage
 
-### As a Tool
+### In Pi (as a tool)
 
 The extension registers a `semantic_search` tool that the model can use:
 
@@ -97,8 +131,37 @@ colgrep -e "async fn" "error handling"
 # Filter by file type
 colgrep --include="*.ts" "React component"
 
-# Search a specific directory (path is positional)
+# Search specific directory
 colgrep "logging setup" ./src/utils
+```
+
+## For AI Agents: Tool Reference
+
+### semantic_search
+
+**Parameters:**
+- `query` (string, required): Natural language description of what you're looking for
+- `pattern` (string, optional): Regex pre-filter (e.g., `"async fn"`)
+- `include` (string, optional): Glob filter (e.g., `"*.py"`)
+- `path` (string, optional): Directory to search (default: current directory)
+- `k` (number, optional): Max results (default: 10)
+
+**When to use:**
+- Finding code by behavior ("error handling in authentication")
+- Searching for concepts ("database connection pooling")
+- Locating functions by purpose, not name
+- Combining regex with semantic ranking
+
+**When NOT to use:**
+- Exact string matching (use grep/rg)
+- File name search (use find/fd)
+- Simple pattern matching (use grep)
+
+**Example tool calls:**
+```json
+{"query": "authentication middleware", "path": "./src"}
+{"query": "error handling", "pattern": "async fn", "include": "*.rs"}
+{"query": "React form validation", "k": 20}
 ```
 
 ## How It Works
@@ -117,53 +180,17 @@ colgrep "logging setup" ./src/utils
 
 ### Why Late Interaction?
 
-`pi-colgrep` is designed for code search, where every repository is effectively its own domain. This makes out-of-domain generalization more important than benchmark-only retrieval quality.
-
-Dense embedding models compress each query and document into a single vector. That makes search fast and compact, but it also forces the model to decide up front which details matter. In unfamiliar codebases, that compression can hide important token-level signals such as API names, local conventions, error strings, identifiers, and domain-specific terminology.
-
-Late interaction models, such as ColBERT-style architectures and LightOn's LateOn family, keep richer token-level representations and defer part of the matching step until retrieval time. Instead of comparing one query vector to one document vector, they compare query tokens against document tokens and aggregate the best matches. This preserves more fine-grained evidence during ranking.
+`pi-colgrep` is designed for code search, where every repository is effectively its own domain. Late interaction models keep richer token-level representations and defer part of the matching step until retrieval time, preserving fine-grained evidence during ranking.
 
 For code search, this matters because:
-
-- each codebase has unique naming conventions and abstractions;
-- identifiers often carry important semantic meaning;
-- exact or near-exact token matches can be decisive;
-- queries are often short, incomplete, or phrased differently from the code;
-- production search needs to work on repositories the model did not see during training.
-
-LightOn's LateOn/DenseOn analysis reinforces this design choice: late interaction models generalize better on out-of-domain data than dense models. Since code search is inherently out-of-domain for most repositories, LateOn-style late interaction should be preferred for production `pi-colgrep` deployments.
-
-### Model Selection Guidance
-
-**Recommended default:**
-
-- **Production / best quality:** use a LateOn late-interaction model.
-- **Fast local experiments:** use a dense model when latency, memory, or setup simplicity is more important than recall.
-- **Hybrid deployments:** use dense retrieval for broad candidate generation and LateOn reranking for final quality.
-
-**Use LateOn when:**
-
-- searching unfamiliar or heterogeneous codebases;
-- recall matters more than minimal index size;
-- users rely on natural-language queries;
-- identifier-level matching quality is important;
-- the repository contains domain-specific APIs, generated names, or uncommon terminology.
-
-**Use a dense model when:**
-
-- hardware is constrained;
-- indexing/storage budget is the primary concern;
-- queries and documents are highly in-domain;
-- approximate results are acceptable;
-- the deployment needs the simplest possible retrieval stack.
-
-In short: dense models are a good baseline, but LateOn is the recommended production model family for `pi-colgrep` because late interaction better matches the realities of code search.
+- each codebase has unique naming conventions and abstractions
+- identifiers often carry important semantic meaning
+- exact or near-exact token matches can be decisive
+- queries are often short or phrased differently from the code
 
 ## Configuration
 
 The extension reads ColGREP's native config at `~/.config/colgrep/config.json`.
-
-Customize defaults:
 
 ```bash
 colgrep settings --k 20           # Default result count
@@ -176,102 +203,49 @@ colgrep settings --relative-paths # Shorter output
 
 ### `colgrep: command not found`
 
-The offline installer copies the CLI to `~/.local/bin/colgrep`. Add that directory to your shell path and restart the shell:
-
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
-```
-
-Then verify:
-
-```bash
 command -v colgrep
 colgrep --version
 ```
 
 ### First search is slow
 
-The first query may load the model and build or update the local index. Build the index explicitly if you want to pay that cost before searching:
-
-```bash
-colgrep init /path/to/project
-```
-
-For very large projects, use `-y` to auto-confirm indexing:
+The first query builds the index. Pre-build it:
 
 ```bash
 colgrep init -y /path/to/project
 ```
 
-### Offline build tries to access the network
-
-Use the repository offline build script from the repo root:
-
-```bash
-./scripts/build-offline.sh
-```
-
-If Cargo still tries to fetch crates, confirm that `next-plaid/vendor/` is present and that you are building with `cargo build --release --offline` from `next-plaid/`.
-
 ### Pi does not show the `semantic_search` tool
 
-Rebuild and reinstall the extension, then restart Pi:
-
 ```bash
-npm run build
-mkdir -p ~/.pi/agent/extensions ~/.pi/agent/skills
-cp dist/extensions/colgrep.js ~/.pi/agent/extensions/
-cp -r skills/colgrep-semantic-search ~/.pi/agent/skills/
+# Reinstall and restart
+pi remove git:github.com/sionic-ai/pi-colgrep-plugins
+pi install git:github.com/sionic-ai/pi-colgrep-plugins
+# Then restart pi
 ```
-
-Also confirm the `colgrep` CLI is installed and on `PATH`; the extension shells out to that binary.
 
 ### Search returns no results
 
-Confirm you are searching the intended path and that ColGREP can see indexed files:
-
 ```bash
 colgrep status
-colgrep "error handling" extensions/
-colgrep --include "*.rs" "model inference" pylate-rs/src/
+colgrep clear && colgrep init -y .
 ```
 
-Use `colgrep clear` followed by `colgrep init` if the index appears stale.
+See [INSTALL.md](INSTALL.md) for detailed platform-specific instructions.
 
-### More installation help
-
-See [INSTALL.md](INSTALL.md) for platform-specific Linux, macOS, Windows/WSL, online, offline, manual, update, and uninstall instructions.
-
-## Development
-
-```bash
-# Clone
-git clone https://github.com/lightonai/pi-mono-colgrep
-cd pi-mono-colgrep
-
-# Install deps
-npm install
-
-# Build
-npm run build
-
-# Test locally
-cp -r extensions/ ~/.pi/agent/extensions/
-pi
-```
-
-## Architecture
-
-This package provides:
+## Package Structure
 
 ```
-pi-mono-colgrep/
+pi-colgrep-plugins/
 ├── extensions/
-│   └── colgrep.ts      # Main extension (tool + commands + hooks)
+│   └── colgrep.ts           # Main extension (semantic_search tool)
 ├── skills/
-│   └── colgrep-usage/
-│       └── SKILL.md    # Usage documentation for the model
-└── package.json        # Pi package manifest
+│   ├── colgrep-usage/       # General usage guidance
+│   └── colgrep-semantic-search/  # Tool-specific guidance
+├── package.json             # Pi package manifest (pi.extensions, pi.skills)
+└── Makefile                 # Offline build automation
 ```
 
 ## Related Projects
