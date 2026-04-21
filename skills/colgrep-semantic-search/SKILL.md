@@ -45,6 +45,22 @@ colgrep "logging setup" ./src/utils
 3. **Model**: LateOn-Code-edge (17M parameters, runs locally)
 4. **No API calls** — fully offline after installation
 
+## Model Selection
+
+**Recommended: LateOn (late-interaction)**
+
+LateOn models generalize better on out-of-domain data than dense models. Since every codebase is unique, this matters for production code search.
+
+- **LateOn** — best quality, ~300 token-level embeddings per code unit, precise matching
+- **DenseOn** — faster/smaller, single vector per document, acceptable when hardware is constrained
+
+Use LateOn when:
+- searching unfamiliar codebases
+- identifier-level matching quality matters
+- natural language queries are common
+
+LightOn's BEIR analysis shows late interaction models gain +3.55 NDCG on decontaminated benchmarks vs +2.01 for dense — genuine generalization, not leakage.
+
 ## Installation
 
 ```bash
