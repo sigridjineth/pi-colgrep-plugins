@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "LightOn Tools",
+  "description": "Semantic code search and multi-vector search tools by LightOn AI.",
+  "owner": {
+    "name": "LightOn AI",
+    "email": "contact@lighton.ai"
+  },
+  "plugins": [
+    {
+      "name": "colgrep",
+      "source": ".",
+      "version": "1.2.0",
+      "description": "Semantic code search powered by ColBERT. Drop-in replacement for grep with natural language understanding.",
+      "author": {
+        "name": "LightOn AI"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "dataset": "scifact",
+  "environment": "docker",
+  "encoding": "server-side",
+  "sdk": "next_plaid_client",
+  "model": "lightonai/answerai-colbert-small-v1-onnx",
+  "config": {
+    "batch_size": 30,
+    "top_k": 100,
+    "n_ivf_probe": 8,
+    "n_full_scores": 4096,
+    "nbits": 4
+  },
+  "num_documents": 5183,
+  "num_queries": 300,
+  "timing": {
+    "index_time_s": 262.071,
+    "search_time_s": 5.427,
+    "total_time_s": 267.498
+  },
+  "metrics": {
+    "map": 0.6982,
+    "ndcg@10": 0.7343,
+    "ndcg@100": 0.756,
+    "recall@10": 0.845,
+    "recall@100": 0.9443
+  },
+  "throughput": {
+    "docs_per_second": 19.8,
+    "queries_per_second": 55.3
+  },
+  "api_calls": {
+    "indexing": 173,
+    "search": 10
+  }
+}

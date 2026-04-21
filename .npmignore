@@ -1,0 +1,31 @@
+# Development/build artifacts
+.omx/
+.venv/
+node_modules/
+*.log
+*.tsbuildinfo
+*.tgz
+
+# Source files (dist is published)
+extensions/
+tsconfig.json
+
+# Duplicate dist output (only dist/extensions/ is needed)
+dist/colgrep.js
+dist/colgrep.d.ts
+
+# Test/benchmark files
+tests/
+__tests__/
+*.test.ts
+*.spec.ts
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

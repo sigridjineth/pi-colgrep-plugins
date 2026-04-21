@@ -1,0 +1,22 @@
+# Build artifacts
+.omx/
+node_modules/
+dist/
+*.tgz
+
+# Rust build artifacts
+**/target/
+
+# Vendored dependencies (too large for git - use cargo vendor locally)
+**/vendor/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp

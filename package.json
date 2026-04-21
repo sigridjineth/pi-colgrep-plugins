@@ -1,0 +1,36 @@
+{
+  "name": "@lightonai/pi-colgrep",
+  "version": "0.1.0",
+  "description": "Pi coding agent extension for ColGREP semantic code search with late-interaction ColBERT embeddings",
+  "keywords": ["pi-package", "colgrep", "semantic-search", "colbert", "code-search"],
+  "author": {
+    "name": "LightOn AI",
+    "email": "contact@lighton.ai"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lightonai/pi-colgrep"
+  },
+  "main": "dist/extensions/colgrep.js",
+  "types": "dist/extensions/colgrep.d.ts",
+  "pi": {
+    "extensions": ["./dist/extensions/colgrep.js"],
+    "skills": ["./skills/colgrep-semantic-search"]
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@mariozechner/pi-coding-agent": "*",
+    "@mariozechner/pi-agent-core": "*",
+    "@sinclair/typebox": "^0.32.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

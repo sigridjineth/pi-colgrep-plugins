@@ -1,0 +1,27 @@
+# Build artifacts
+.omx/
+node_modules/
+*.tgz
+
+# Rust build artifacts
+**/target/
+
+# Vendored dependencies
+**/vendor/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+**/build/
+**/*.plaid
+**/models/
+
+# IDE
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
