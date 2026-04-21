@@ -82,6 +82,19 @@ colgrep --semantic-only "complex algorithm"
    - `colgrep status` - check index health
    - `colgrep clear` - clear index
 
+## Model Selection (LateOn vs DenseOn)
+
+**Recommended: LateOn (late-interaction)** for production code search.
+
+LightOn's BEIR analysis shows late interaction models generalize +3.55 NDCG better on out-of-domain data vs +2.01 for dense models. Since every codebase is unique, this matters.
+
+| Model | Type | Use Case |
+|-------|------|----------|
+| LateOn | Multi-vector (~300 embeddings/doc) | Best quality, unfamiliar codebases |
+| DenseOn | Single-vector | Faster, hardware-constrained environments |
+
+Use LateOn when identifier-level matching and natural language queries matter.
+
 ## Comparison with grep
 
 | Feature | grep/ripgrep | colgrep |

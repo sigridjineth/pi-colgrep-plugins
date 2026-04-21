@@ -117,11 +117,47 @@ colgrep "logging setup" ./src/utils
 
 ### Why Late Interaction?
 
-Traditional vector search collapses documents into single embeddings, losing fine-grained information. ColBERT keeps **~300 token-level embeddings per code unit**, enabling precise matching:
+`pi-colgrep` is designed for code search, where every repository is effectively its own domain. This makes out-of-domain generalization more important than benchmark-only retrieval quality.
 
-- Query: "error handling"
-- "error" token matches "Exception", "catch", "Result::Err"
-- "handling" token matches "recover", "retry", "fallback"
+Dense embedding models compress each query and document into a single vector. That makes search fast and compact, but it also forces the model to decide up front which details matter. In unfamiliar codebases, that compression can hide important token-level signals such as API names, local conventions, error strings, identifiers, and domain-specific terminology.
+
+Late interaction models, such as ColBERT-style architectures and LightOn's LateOn family, keep richer token-level representations and defer part of the matching step until retrieval time. Instead of comparing one query vector to one document vector, they compare query tokens against document tokens and aggregate the best matches. This preserves more fine-grained evidence during ranking.
+
+For code search, this matters because:
+
+- each codebase has unique naming conventions and abstractions;
+- identifiers often carry important semantic meaning;
+- exact or near-exact token matches can be decisive;
+- queries are often short, incomplete, or phrased differently from the code;
+- production search needs to work on repositories the model did not see during training.
+
+LightOn's LateOn/DenseOn analysis reinforces this design choice: late interaction models generalize better on out-of-domain data than dense models. Since code search is inherently out-of-domain for most repositories, LateOn-style late interaction should be preferred for production `pi-colgrep` deployments.
+
+### Model Selection Guidance
+
+**Recommended default:**
+
+- **Production / best quality:** use a LateOn late-interaction model.
+- **Fast local experiments:** use a dense model when latency, memory, or setup simplicity is more important than recall.
+- **Hybrid deployments:** use dense retrieval for broad candidate generation and LateOn reranking for final quality.
+
+**Use LateOn when:**
+
+- searching unfamiliar or heterogeneous codebases;
+- recall matters more than minimal index size;
+- users rely on natural-language queries;
+- identifier-level matching quality is important;
+- the repository contains domain-specific APIs, generated names, or uncommon terminology.
+
+**Use a dense model when:**
+
+- hardware is constrained;
+- indexing/storage budget is the primary concern;
+- queries and documents are highly in-domain;
+- approximate results are acceptable;
+- the deployment needs the simplest possible retrieval stack.
+
+In short: dense models are a good baseline, but LateOn is the recommended production model family for `pi-colgrep` because late interaction better matches the realities of code search.
 
 ## Configuration
 
