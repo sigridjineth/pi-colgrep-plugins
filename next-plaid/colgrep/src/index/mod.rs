@@ -57,7 +57,7 @@ const DEFAULT_ENCODE_BATCH_SIZE: usize = 64;
 /// Threshold for forcing CPU encoding even when CUDA is available.
 /// For small batches (< this many units), CPU is faster due to GPU initialization overhead.
 #[cfg(feature = "cuda")]
-const SMALL_BATCH_CPU_THRESHOLD: usize = 300;
+const SMALL_BATCH_CPU_THRESHOLD: usize = 0;
 /// Bounded channel capacity between the pool and index stages.
 /// Kept small (4 chunks) to limit memory: each chunk holds full embeddings
 /// waiting to be written to disk. Back-pressure here slows encoding when

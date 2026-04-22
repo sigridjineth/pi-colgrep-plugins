@@ -285,6 +285,7 @@ fn get_cudnn_search_dirs() -> Vec<PathBuf> {
         PathBuf::from("/usr/local/cuda/lib64"),
         PathBuf::from("/usr/local/cuda/lib"),
         PathBuf::from("/usr/lib/x86_64-linux-gnu"),
+        PathBuf::from("/usr/lib/aarch64-linux-gnu"),
         PathBuf::from("/usr/lib64"),
         PathBuf::from("/usr/lib"),
         PathBuf::from("/opt/cuda/lib64"),

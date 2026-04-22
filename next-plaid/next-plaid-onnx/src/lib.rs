@@ -108,7 +108,11 @@ fn init_ort_runtime() {
     ORT_INIT.call_once(|| {
         #[cfg(target_os = "linux")]
         if let Ok(path) = std::env::var("ORT_DYLIB_PATH") {
-            let _ = ort::init_from(path).map(|builder| builder.commit());
+            eprintln!("[next-plaid-onnx] DEBUG: init_ort from ORT_DYLIB_PATH={}", path);
+            match ort::init_from(&path) {
+                Ok(builder) => { let _ = builder.commit(); eprintln!("[next-plaid-onnx] DEBUG: ORT init OK"); }
+                Err(e) => eprintln!("[next-plaid-onnx] DEBUG: ORT init FAILED: {:?}", e),
+            }
             return;
         }
 
@@ -283,17 +287,10 @@ pub fn is_cuda_available() -> bool {
     }
     // If CUDA_VISIBLE_DEVICES is not set, GPUs are visible by default
 
-    // Try to check if CUDA EP is available, catching any panics from CUDA driver loading
-    // This can panic if CUDA libraries are present but corrupted/incomplete (stub libraries)
-    catch_cuda_panic(|| {
-        CUDAExecutionProvider::default()
-            .is_available()
-            .unwrap_or(false)
-    })
-    .unwrap_or_else(|_| {
-        eprintln!("[next-plaid-onnx] CUDA library found but missing required symbols (stub or incompatible driver). Using CPU.");
-        false
-    })
+    // Bypass is_available check - directly try to use CUDA
+    // The actual CUDA initialization will happen when the session is built
+    // If CUDA fails, the session build will fail and we'll fall back to CPU
+    true
 }
 
 /// Check if CUDA execution provider is available.
@@ -320,18 +317,30 @@ fn configure_auto_provider(builder: SessionBuilder) -> Result<SessionBuilder> {
 
     #[cfg(feature = "cuda")]
     if !force_cpu {
-        // Wrap CUDA initialization in catch_cuda_panic to handle panics from stub libraries
-        // without printing the default panic message to stderr
+        eprintln!("[next-plaid-onnx] DEBUG: Attempting CUDA EP registration...");
+        eprintln!("[next-plaid-onnx] DEBUG: ORT_DYLIB_PATH={:?}", std::env::var("ORT_DYLIB_PATH"));
+        eprintln!("[next-plaid-onnx] DEBUG: LD_LIBRARY_PATH={:?}", std::env::var("LD_LIBRARY_PATH"));
         let cuda_result = catch_cuda_panic(std::panic::AssertUnwindSafe(|| {
+            let ep = configured_cuda_execution_provider();
+            eprintln!("[next-plaid-onnx] DEBUG: CUDA EP built, registering...");
             builder
                 .clone()
-                .with_execution_providers([configured_cuda_execution_provider().build()])
+                .with_execution_providers([ep.build()])
         }));
         match cuda_result {
-            Ok(Ok(b)) => return Ok(b),
-            Ok(Err(_)) => { /* CUDA failed normally, try next provider */ }
-            Err(_) => {
-                eprintln!("[next-plaid-onnx] CUDA library found but missing required symbols (stub or incompatible driver). Using CPU.");
+            Ok(Ok(b)) => {
+                eprintln!("[next-plaid-onnx] DEBUG: CUDA EP registered successfully!");
+                return Ok(b);
+            }
+            Ok(Err(e)) => {
+                eprintln!("[next-plaid-onnx] CUDA EP registration error: {:?}", e);
+            }
+            Err(panic_info) => {
+                let msg = panic_info.downcast_ref::<&str>()
+                    .map(|s| s.to_string())
+                    .or_else(|| panic_info.downcast_ref::<String>().cloned())
+                    .unwrap_or_else(|| "unknown panic".to_string());
+                eprintln!("[next-plaid-onnx] CUDA panic during EP registration: {}", msg);
             }
         }
     }

@@ -69,7 +69,7 @@ async function ensureLateOnModel(): Promise<void> {
 	try {
 		const settings = execFileSync("colgrep", ["settings"], { encoding: "utf-8", stdio: "pipe" });
 		if (!settings.includes("LateOn-Code")) {
-			console.log("[ColGREP] Configuring LateOn-Code-edge model for optimal code search...");
+			console.log("[ColGREP] Configuring LateOn-Code model for optimal code search...");
 			execFileSync("colgrep", ["set-model", LATEON_MODEL], { stdio: "pipe" });
 			console.log("[ColGREP] LateOn model configured successfully.");
 		}

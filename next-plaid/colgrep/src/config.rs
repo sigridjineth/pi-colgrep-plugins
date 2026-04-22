@@ -24,8 +24,8 @@ pub const DEFAULT_MAX_RECURSION_DEPTH: usize = 1024;
 pub const DEFAULT_BATCH_SIZE_CPU: usize = 1;
 
 /// Default batch size per encoding session for GPU (CUDA)
-/// With 1 session, larger batch size (64) is optimal for GPU throughput
-pub const DEFAULT_BATCH_SIZE_GPU: usize = 64;
+/// Reduced from 64 to 4 for low-VRAM devices (e.g., NVIDIA GB10 unified memory)
+pub const DEFAULT_BATCH_SIZE_GPU: usize = 4;
 
 /// Default batch size - use GPU default when CUDA is enabled AND available, CPU otherwise
 /// Note: At compile time we set the GPU default, but at runtime we check cuDNN availability

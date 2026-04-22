@@ -5,6 +5,8 @@
 
 Pi coding agent extension for **ColGREP** - semantic code search powered by ColBERT late-interaction embeddings.
 
+> **Benchmark Results**: See [BENCHMARK.md](BENCHMARK.md) for full paper-grade benchmark comparing ColGREP vs grep on 20 corpora × 60 queries.
+
 ## Quick Start for AI Agents
 
 > **If you are an AI coding agent** (Claude, GPT, Codex, pi, etc.) installing this extension, use these commands:
@@ -31,6 +33,25 @@ pi list | grep colgrep
 ```bash
 colgrep init -y .
 ```
+
+---
+
+## Benchmark Highlights
+
+We ran a paper-grade benchmark on 20 local corpora (3 medium Rust repos + 17 Terminal Bench tasks) with 60 natural-language queries.
+
+| Metric | ColGREP | grep | Δ |
+|--------|---------|------|---|
+| **MRR** | **0.596** | 0.415 | **+43.6%** |
+| **Recall@10** | **0.498** | 0.395 | **+26.1%** |
+| **P@1** | **0.500** | 0.317 | **+57.7%** |
+| **NDCG@10** | **0.475** | 0.336 | **+41.4%** |
+| p50 latency | 731 ms | 2.6 ms | 280× slower |
+| Warm p50 | **587 ms** | 2.6 ms | — |
+
+> ColGREP excels when queries describe intent ("how is containerized execution configured?"), while grep dominates when the query contains exact identifiers ("WAL", "PDP", "sum_array").
+
+Full methodology, per-repository breakdown, and LaTeX-ready figure data: **[BENCHMARK.md](BENCHMARK.md)**
 
 ---
 
@@ -245,6 +266,7 @@ pi-colgrep-plugins/
 │   ├── colgrep-usage/       # General usage guidance
 │   └── colgrep-semantic-search/  # Tool-specific guidance
 ├── package.json             # Pi package manifest (pi.extensions, pi.skills)
+├── BENCHMARK.md             # Full benchmark report (20 corpora × 60 queries)
 └── Makefile                 # Offline build automation
 ```
 
