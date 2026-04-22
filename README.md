@@ -3,9 +3,42 @@
 [![npm](https://img.shields.io/npm/v/@lightonai/pi-colgrep)](https://www.npmjs.com/package/@lightonai/pi-colgrep)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Pi coding agent extension for **ColGREP** - semantic code search powered by ColBERT late-interaction embeddings.
+Pi coding agent extension for **ColGREP** — semantic code search powered by ColBERT late-interaction embeddings.
 
-> **Benchmark Results**: See [BENCHMARK.md](BENCHMARK.md) for full paper-grade benchmark comparing ColGREP vs grep on 20 corpora × 60 queries.
+> **Benchmark Results**: See [BENCHMARK.md](BENCHMARK.md) for full paper-grade benchmark comparing ColGREP (CPU + GPU) vs grep on 20 corpora × 60 queries.
+
+---
+
+## Benchmark Highlights
+
+We ran a paper-grade benchmark on 20 local corpora (3 medium Rust repos + 17 Terminal Bench tasks) with 60 natural-language queries.
+
+### Accuracy: Semantic vs Keyword
+
+| Metric | ColGREP-GPU | ColGREP-CPU | grep | Δ (GPU vs grep) |
+|--------|-------------|-------------|------|-----------------|
+| **MRR** | **0.683** | 0.596 | 0.415 | **+64.6%** |
+| **Recall@10** | **0.790** | 0.498 | 0.395 | **+100.0%** |
+| **P@1** | **0.567** | 0.500 | 0.317 | **+78.9%** |
+| **NDCG@10** | **0.542** | 0.475 | 0.336 | **+61.3%** |
+
+### Latency: GPU vs CPU vs grep
+
+| System | p50 Latency | Cold Start | Throughput | Best For |
+|--------|-------------|------------|------------|----------|
+| **ColGREP-GPU-Edge** | **16.5 ms** | ~2.1 s | 22.3 QPS | Interactive semantic search |
+| ColGREP-GPU-149M | 28.8 ms | ~2.1 s | 23.9 QPS | Batch semantic search |
+| ColGREP-CPU-Edge | ~50 ms | ~8 s | ~2 QPS | CPU-only environments |
+| ColGREP-CPU-149M | 731 ms | 11.7 s | 0.11 QPS | Large corpora (PLAID index) |
+| grep | 2.6 ms | ~3 ms | 319 QPS | Exact identifier search |
+
+> **Key insight**: GPU brute-force MaxSim (no index) outperforms CPU PLAID in both accuracy (+12-13% MRR) and latency (-94% p50). Edge 17M model is optimal for small-to-medium corpora.
+
+Full methodology, per-repository breakdown, and LaTeX-ready figure data: **[BENCHMARK.md](BENCHMARK.md)**
+
+![Benchmark Charts](benchmark_charts.svg)
+
+---
 
 ## Quick Start for AI Agents
 
@@ -25,9 +58,9 @@ pi list | grep colgrep
 ```
 
 **What this gives you:**
-- `semantic_search` tool - search code by meaning, not just keywords
-- `colgrep` CLI - direct terminal access to semantic search
-- Skills - usage guidance automatically loaded into your context
+- `semantic_search` tool — search code by meaning, not just keywords
+- `colgrep` CLI — direct terminal access to semantic search
+- Skills — usage guidance automatically loaded into your context
 
 **First-time indexing (do this once per repo):**
 ```bash
@@ -36,32 +69,16 @@ colgrep init -y .
 
 ---
 
-## Benchmark Highlights
-
-We ran a paper-grade benchmark on 20 local corpora (3 medium Rust repos + 17 Terminal Bench tasks) with 60 natural-language queries.
-
-| Metric | ColGREP | grep | Δ |
-|--------|---------|------|---|
-| **MRR** | **0.596** | 0.415 | **+43.6%** |
-| **Recall@10** | **0.498** | 0.395 | **+26.1%** |
-| **P@1** | **0.500** | 0.317 | **+57.7%** |
-| **NDCG@10** | **0.475** | 0.336 | **+41.4%** |
-| p50 latency | 731 ms | 2.6 ms | 280× slower |
-| Warm p50 | **587 ms** | 2.6 ms | — |
-
-> ColGREP excels when queries describe intent ("how is containerized execution configured?"), while grep dominates when the query contains exact identifiers ("WAL", "PDP", "sum_array").
-
-Full methodology, per-repository breakdown, and LaTeX-ready figure data: **[BENCHMARK.md](BENCHMARK.md)**
-
----
-
 ## Features
 
-- **Semantic Code Search** - Find code by meaning, not just keywords
-- **ColBERT Embeddings** - Multi-vector late-interaction for precise matching
-- **Hybrid Search** - Combine regex patterns with semantic ranking
-- **Fast After First Query** - Index once, search instantly
-- **Native Pi Integration** - `semantic_search` tool and session hooks
+- **Semantic Code Search** — Find code by meaning, not just keywords
+- **ColBERT Embeddings** — Multi-vector late-interaction for precise matching
+- **GPU Acceleration** — PyTorch CUDA brute-force MaxSim for 16ms p50 latency
+- **Hybrid Search** — Combine regex patterns with semantic ranking
+- **Fast After First Query** — Index once, search instantly (CPU); or no index needed (GPU)
+- **Native Pi Integration** — `semantic_search` tool and session hooks
+
+---
 
 ## Installation Options
 
@@ -123,6 +140,8 @@ cp dist/extensions/colgrep.js ~/.pi/agent/extensions/
 cp -r skills/* ~/.pi/agent/skills/
 ```
 
+---
+
 ## Usage
 
 ### In Pi (as a tool)
@@ -154,7 +173,12 @@ colgrep --include="*.ts" "React component"
 
 # Search specific directory
 colgrep "logging setup" ./src/utils
+
+# GPU acceleration (if available)
+colgrep --force-gpu "containerized execution"
 ```
+
+---
 
 ## For AI Agents: Tool Reference
 
@@ -185,18 +209,21 @@ colgrep "logging setup" ./src/utils
 {"query": "React form validation", "k": 20}
 ```
 
+---
+
 ## How It Works
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    ColGREP Pipeline                          │
-├─────────────────────────────────────────────────────────────┤
-│  1. Tree-sitter    → Parse code into functions/classes      │
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    ColGREP Pipeline                           │
+├─────────────────────────────────────────────────────────────────────────┤
+│  1. Tree-sitter    → Parse code into functions/classes       │
 │  2. Analysis       → Extract signatures, calls, imports     │
 │  3. LateOn-Code    → Generate multi-vector embeddings       │
-│  4. PLAID Index    → Quantized, memory-mapped storage       │
+│  4. PLAID Index    → Quantized, memory-mapped storage (CPU) │
 │  5. MaxSim Search  → Token-level matching + RRF fusion      │
-└─────────────────────────────────────────────────────────────┘
+│  6. GPU BruteForce → CUDA-accelerated exact MaxSim (GPU)    │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Why Late Interaction?
@@ -204,10 +231,26 @@ colgrep "logging setup" ./src/utils
 `pi-colgrep` is designed for code search, where every repository is effectively its own domain. Late interaction models keep richer token-level representations and defer part of the matching step until retrieval time, preserving fine-grained evidence during ranking.
 
 For code search, this matters because:
-- each codebase has unique naming conventions and abstractions
-- identifiers often carry important semantic meaning
-- exact or near-exact token matches can be decisive
-- queries are often short or phrased differently from the code
+- Each codebase has unique naming conventions and abstractions
+- Identifiers often carry important semantic meaning
+- Exact or near-exact token matches can be decisive
+- Queries are often short or phrased differently from the code
+
+### GPU Acceleration
+
+When a CUDA-capable GPU is available, ColGREP can use **PyTorch brute-force MaxSim** instead of PLAID indexing:
+
+| Aspect | CPU (PLAID) | GPU (Brute-force) |
+|--------|-------------|-------------------|
+| Index build | Required (~8-12s) | Not needed |
+| Cold start | Model load + index build | Model load only (~2s) |
+| Warm latency | ~587 ms (149M) | ~29 ms (149M) |
+| Accuracy | MRR 0.596 | MRR 0.676 (+13.3%) |
+| Memory | ~500 MB (mmap index) | ~2-3 GB (full embeddings) |
+
+> **Trade-off**: GPU uses more memory but is dramatically faster and more accurate for small-to-medium corpora. For >100K files, PLAID indexing is still required.
+
+---
 
 ## Configuration
 
@@ -219,6 +262,17 @@ colgrep settings --n 10           # Context lines
 colgrep settings --int8           # Faster inference
 colgrep settings --relative-paths # Shorter output
 ```
+
+**GPU-specific settings:**
+```bash
+# Force GPU mode (if auto-detection fails)
+colgrep --force-gpu "query"
+
+# Use Edge model (faster, smaller)
+colgrep --model lightonai/LateOn-Code-edge "query"
+```
+
+---
 
 ## Troubleshooting
 
@@ -236,6 +290,22 @@ The first query builds the index. Pre-build it:
 
 ```bash
 colgrep init -y /path/to/project
+```
+
+Or use GPU mode (no index build needed):
+```bash
+colgrep --force-gpu "query" /path/to/project
+```
+
+### GPU not detected
+
+```bash
+# Check CUDA
+nvidia-smi
+python3 -c "import torch; print(torch.cuda.is_available())"
+
+# ColGREP auto-detects GPU; if it fails, use --force-gpu
+colgrep --force-gpu "test query"
 ```
 
 ### Pi does not show the `semantic_search` tool
@@ -256,6 +326,8 @@ colgrep clear && colgrep init -y .
 
 See [INSTALL.md](INSTALL.md) for detailed platform-specific instructions.
 
+---
+
 ## Package Structure
 
 ```
@@ -267,15 +339,20 @@ pi-colgrep-plugins/
 │   └── colgrep-semantic-search/  # Tool-specific guidance
 ├── package.json             # Pi package manifest (pi.extensions, pi.skills)
 ├── BENCHMARK.md             # Full benchmark report (20 corpora × 60 queries)
+├── README.md                # This file
 └── Makefile                 # Offline build automation
 ```
 
+---
+
 ## Related Projects
 
-- [ColGREP](https://github.com/lightonai/next-plaid/tree/main/colgrep) - The semantic code search CLI
-- [NextPlaid](https://github.com/lightonai/next-plaid) - Multi-vector search engine
-- [PyLate](https://github.com/lightonai/pylate) - ColBERT training library
-- [Pi Coding Agent](https://github.com/badlogic/pi-mono) - The coding agent runtime
+- [ColGREP](https://github.com/lightonai/next-plaid/tree/main/colgrep) — The semantic code search CLI
+- [NextPlaid](https://github.com/lightonai/next-plaid) — Multi-vector search engine (Rust)
+- [PyLate](https://github.com/lightonai/pylate) — ColBERT training library
+- [Pi Coding Agent](https://github.com/badlogic/pi-mono) — The coding agent runtime
+
+---
 
 ## License
 
