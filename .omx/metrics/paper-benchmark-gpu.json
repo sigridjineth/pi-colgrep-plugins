@@ -1,0 +1,465 @@
+{
+  "model": "lightonai/LateOn-Code",
+  "device": "cuda",
+  "pytorch_version": "2.11.0+cu130",
+  "cuda_version": "13.0",
+  "gpu_name": "NVIDIA GB10",
+  "batch_size": 16,
+  "total_queries": 24,
+  "metrics": {
+    "MRR": 0.6760912698412698,
+    "R@1": 0.16666666666666666,
+    "R@5": 0.6875,
+    "R@10": 0.7847222222222222,
+    "latency_ms": {
+      "p50": 28.79214550193865,
+      "p95": 125.17817785555972,
+      "p99": 175.43539985505046,
+      "mean": 41.86233166668293
+    },
+    "throughput_qps": 23.88782373524293
+  },
+  "per_query": [
+    {
+      "query_id": "ripgrep-q1",
+      "repo_id": "ripgrep",
+      "latency_ms": 135.62947600439657,
+      "MRR": 1.0,
+      "R@1": 0.25,
+      "R@5": 0.75,
+      "R@10": 1.0,
+      "results": [
+        "crates/ignore/src/lib.rs",
+        "crates/ignore/src/dir.rs",
+        "crates/ignore/Cargo.toml",
+        "crates/ignore/src/gitignore.rs",
+        "crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs",
+        "tests/regression.rs",
+        "crates/ignore/src/overrides.rs",
+        "crates/ignore/src/walk.rs",
+        "crates/ignore/tests/gitignore_skip_bom.rs",
+        "Cargo.toml"
+      ]
+    },
+    {
+      "query_id": "ripgrep-q2",
+      "repo_id": "ripgrep",
+      "latency_ms": 50.775084004271775,
+      "MRR": 1.0,
+      "R@1": 0.25,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "crates/core/flags/hiargs.rs",
+        "crates/core/flags/parse.rs",
+        "crates/core/flags/lowargs.rs",
+        "crates/core/flags/mod.rs",
+        "crates/core/flags/defs.rs",
+        "crates/core/search.rs",
+        "crates/cli/src/lib.rs",
+        "crates/core/main.rs",
+        "crates/core/flags/config.rs",
+        "crates/grep/src/lib.rs"
+      ]
+    },
+    {
+      "query_id": "ripgrep-q3",
+      "repo_id": "ripgrep",
+      "latency_ms": 44.32006699789781,
+      "MRR": 1.0,
+      "R@1": 0.3333333333333333,
+      "R@5": 0.6666666666666666,
+      "R@10": 1.0,
+      "results": [
+        "crates/core/haystack.rs",
+        "crates/core/main.rs",
+        "crates/printer/src/util.rs",
+        "tests/binary.rs",
+        "crates/matcher/tests/util.rs",
+        "crates/searcher/src/lib.rs",
+        "tests/multiline.rs",
+        "crates/searcher/src/sink.rs",
+        "crates/core/search.rs",
+        "tests/tests.rs"
+      ]
+    },
+    {
+      "query_id": "rustlings-q1",
+      "repo_id": "rustlings",
+      "latency_ms": 187.32548100524582,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 0.25,
+      "R@10": 0.25,
+      "results": [
+        "src/info_file.rs",
+        "src/cargo_toml.rs",
+        "src/dev/update.rs",
+        "src/dev.rs",
+        "src/dev/check.rs",
+        "src/main.rs",
+        "Cargo.toml",
+        "src/init.rs",
+        "src/cli.rs",
+        "src/watch.rs"
+      ]
+    },
+    {
+      "query_id": "rustlings-q2",
+      "repo_id": "rustlings",
+      "latency_ms": 46.27382699982263,
+      "MRR": 1.0,
+      "R@1": 0.25,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "src/watch.rs",
+        "src/watch/terminal_event.rs",
+        "src/watch/state.rs",
+        "src/watch/notify_event.rs",
+        "src/list.rs",
+        "src/app_state.rs",
+        "src/cli.rs",
+        "src/main.rs",
+        "src/list/state.rs",
+        "src/dev.rs"
+      ]
+    },
+    {
+      "query_id": "rustlings-q3",
+      "repo_id": "rustlings",
+      "latency_ms": 53.50435699801892,
+      "MRR": 0.0,
+      "R@1": 0.0,
+      "R@5": 0.0,
+      "R@10": 0.0,
+      "results": [
+        "src/info_file.rs",
+        "src/run.rs",
+        "src/watch/state.rs",
+        "exercises/00_intro/intro1.rs",
+        "Cargo.toml",
+        "src/embedded.rs",
+        "dev-Cargo.toml",
+        "dev/Cargo.toml",
+        "rustlings-macros/src/lib.rs",
+        "tests/test_exercises/dev/Cargo.toml"
+      ]
+    },
+    {
+      "query_id": "next-plaid-q1",
+      "repo_id": "next-plaid",
+      "latency_ms": 65.9541550121503,
+      "MRR": 0.14285714285714285,
+      "R@1": 0.0,
+      "R@5": 0.0,
+      "R@10": 0.5,
+      "results": [
+        "colgrep/src/lib.rs",
+        "colgrep/src/commands/hooks.rs",
+        "colgrep/Cargo.toml",
+        "Cargo.toml",
+        "next-plaid/src/lib.rs",
+        "colgrep/src/commands/init.rs",
+        "colgrep/src/main.rs",
+        "colgrep/src/scoring.rs",
+        "colgrep/python-sdk/pyproject.toml",
+        "colgrep/python-sdk/python/colgrep_parser/__init__.py"
+      ]
+    },
+    {
+      "query_id": "next-plaid-q2",
+      "repo_id": "next-plaid",
+      "latency_ms": 51.86083599983249,
+      "MRR": 1.0,
+      "R@1": 0.25,
+      "R@5": 0.5,
+      "R@10": 0.5,
+      "results": [
+        "next-plaid-onnx/examples/encode.rs",
+        "next-plaid-onnx/python/src/colbert_export/__init__.py",
+        "next-plaid-onnx/python/src/colbert_export/export.py",
+        "next-plaid-onnx/python/export_onnx.py",
+        "next-plaid-onnx/src/lib.rs",
+        "next-plaid-onnx/Cargo.toml",
+        "next-plaid-onnx/python/pyproject.toml",
+        "next-plaid-onnx/python/src/colbert_export/cli.py",
+        "colgrep/src/model.rs",
+        "next-plaid-onnx/python/quantize_model.py"
+      ]
+    },
+    {
+      "query_id": "next-plaid-q3",
+      "repo_id": "next-plaid",
+      "latency_ms": 41.57409199979156,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 0.5,
+      "R@10": 0.75,
+      "results": [
+        "next-plaid/src/lib.rs",
+        "next-plaid/src/search.rs",
+        "next-plaid/src/embeddings.rs",
+        "next-plaid/Cargo.toml",
+        "colgrep/src/index/mod.rs",
+        "colgrep/src/lib.rs",
+        "next-plaid-api/src/main.rs",
+        "next-plaid-api/src/lib.rs",
+        "next-plaid/src/index.rs",
+        "next-plaid-api/src/handlers/search.rs"
+      ]
+    },
+    {
+      "query_id": "blkq-q1",
+      "repo_id": "build-linux-kernel-qemu",
+      "latency_ms": 55.33328599995002,
+      "MRR": 0.25,
+      "R@1": 0.0,
+      "R@5": 0.5,
+      "R@10": 1.0,
+      "results": [
+        "solution.sh",
+        "task.yaml",
+        "tests/test_outputs.py",
+        "init.sh",
+        "docker-compose.yaml",
+        "run-tests.sh"
+      ]
+    },
+    {
+      "query_id": "blkq-q2",
+      "repo_id": "build-linux-kernel-qemu",
+      "latency_ms": 20.010979991639033,
+      "MRR": 1.0,
+      "R@1": 0.5,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "run-tests.sh",
+        "docker-compose.yaml",
+        "task.yaml",
+        "tests/test_outputs.py",
+        "init.sh",
+        "solution.sh"
+      ]
+    },
+    {
+      "query_id": "blkq-q3",
+      "repo_id": "build-linux-kernel-qemu",
+      "latency_ms": 16.081654001027346,
+      "MRR": 1.0,
+      "R@1": 0.3333333333333333,
+      "R@5": 0.6666666666666666,
+      "R@10": 0.6666666666666666,
+      "results": [
+        "docker-compose.yaml",
+        "run-tests.sh",
+        "task.yaml",
+        "init.sh",
+        "solution.sh",
+        "tests/test_outputs.py"
+      ]
+    },
+    {
+      "query_id": "biq-q1",
+      "repo_id": "build-initramfs-qemu",
+      "latency_ms": 18.765087006613612,
+      "MRR": 1.0,
+      "R@1": 0.5,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "task.yaml",
+        "solution.sh",
+        "tests/test_outputs.py",
+        "docker-compose.yaml",
+        "run-tests.sh"
+      ]
+    },
+    {
+      "query_id": "biq-q2",
+      "repo_id": "build-initramfs-qemu",
+      "latency_ms": 12.092392003978603,
+      "MRR": 1.0,
+      "R@1": 0.5,
+      "R@5": 0.5,
+      "R@10": 0.5,
+      "results": [
+        "docker-compose.yaml",
+        "run-tests.sh",
+        "task.yaml",
+        "tests/test_outputs.py",
+        "solution.sh"
+      ]
+    },
+    {
+      "query_id": "biq-q3",
+      "repo_id": "build-initramfs-qemu",
+      "latency_ms": 12.028984987409785,
+      "MRR": 1.0,
+      "R@1": 0.5,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "run-tests.sh",
+        "tests/test_outputs.py",
+        "task.yaml",
+        "solution.sh",
+        "docker-compose.yaml"
+      ]
+    },
+    {
+      "query_id": "btcc-q1",
+      "repo_id": "build-tcc-qemu",
+      "latency_ms": 17.517770000267774,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "docker-compose.yaml",
+        "run-tests.sh",
+        "init.sh",
+        "setup.sh",
+        "task.yaml",
+        "solution.sh",
+        "tests/test_outputs.py"
+      ]
+    },
+    {
+      "query_id": "btcc-q2",
+      "repo_id": "build-tcc-qemu",
+      "latency_ms": 17.74279199889861,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "setup.sh",
+        "init.sh",
+        "docker-compose.yaml",
+        "task.yaml",
+        "run-tests.sh",
+        "solution.sh",
+        "tests/test_outputs.py"
+      ]
+    },
+    {
+      "query_id": "btcc-q3",
+      "repo_id": "build-tcc-qemu",
+      "latency_ms": 24.08830600325018,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 0.5,
+      "R@10": 1.0,
+      "results": [
+        "run-tests.sh",
+        "task.yaml",
+        "docker-compose.yaml",
+        "setup.sh",
+        "init.sh",
+        "solution.sh",
+        "tests/test_outputs.py"
+      ]
+    },
+    {
+      "query_id": "pov-q1",
+      "repo_id": "build-pov-ray",
+      "latency_ms": 20.761006002430804,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "solution.sh",
+        "deps/illum1.pov",
+        "task.yaml",
+        "tests/test_outputs.py",
+        "run-tests.sh",
+        "docker-compose.yaml"
+      ]
+    },
+    {
+      "query_id": "pov-q2",
+      "repo_id": "build-pov-ray",
+      "latency_ms": 35.50779201032128,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 0.5,
+      "R@10": 0.5,
+      "results": [
+        "task.yaml",
+        "tests/test_outputs.py",
+        "run-tests.sh",
+        "deps/illum1.pov",
+        "solution.sh",
+        "docker-compose.yaml"
+      ]
+    },
+    {
+      "query_id": "pov-q3",
+      "repo_id": "build-pov-ray",
+      "latency_ms": 33.495985000627115,
+      "MRR": 1.0,
+      "R@1": 0.3333333333333333,
+      "R@5": 0.6666666666666666,
+      "R@10": 0.6666666666666666,
+      "results": [
+        "docker-compose.yaml",
+        "run-tests.sh",
+        "task.yaml",
+        "solution.sh",
+        "tests/test_outputs.py",
+        "deps/illum1.pov"
+      ]
+    },
+    {
+      "query_id": "stp-q1",
+      "repo_id": "build-stp",
+      "latency_ms": 18.62766398699023,
+      "MRR": 0.3333333333333333,
+      "R@1": 0.0,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "task.yaml",
+        "solution.sh",
+        "tests/test_outputs.py",
+        "run-tests.sh",
+        "docker-compose.yaml"
+      ]
+    },
+    {
+      "query_id": "stp-q2",
+      "repo_id": "build-stp",
+      "latency_ms": 13.957511997432448,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 1.0,
+      "R@10": 1.0,
+      "results": [
+        "run-tests.sh",
+        "task.yaml",
+        "docker-compose.yaml",
+        "solution.sh",
+        "tests/test_outputs.py"
+      ]
+    },
+    {
+      "query_id": "stp-q3",
+      "repo_id": "build-stp",
+      "latency_ms": 11.467373988125473,
+      "MRR": 0.5,
+      "R@1": 0.0,
+      "R@5": 0.5,
+      "R@10": 0.5,
+      "results": [
+        "run-tests.sh",
+        "docker-compose.yaml",
+        "task.yaml",
+        "solution.sh",
+        "tests/test_outputs.py"
+      ]
+    }
+  ]
+}
